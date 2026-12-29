@@ -1,0 +1,91 @@
+{
+  "info": {
+    "name": "Days 09-13",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create course",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8085/api/courses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Java\", \"credits\": 4}"
+        }
+      }
+    },
+    {
+      "name": "Create student",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8085/api/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Asha\", \"department\": \"CSE\", \"email\": \"asha@example.com\"}"
+        }
+      }
+    },
+    {
+      "name": "Get students (gateway)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8085/api/students"
+      }
+    },
+    {
+      "name": "Get students (direct)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8081/students"
+      }
+    },
+    {
+      "name": "Get courses",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8085/api/courses"
+      }
+    },
+    {
+      "name": "Get marks",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8085/api/marks"
+      }
+    },
+    {
+      "name": "Feign: courses via student",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8085/api/students/courses"
+      }
+    },
+    {
+      "name": "Feign: student of marks 1",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8083/marks/1/student"
+      }
+    },
+    {
+      "name": "Circuit breaker health",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8081/actuator/health"
+      }
+    }
+  ]
+}

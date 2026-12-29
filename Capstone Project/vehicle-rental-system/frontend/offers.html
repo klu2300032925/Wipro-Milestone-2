@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offers & Combo Deals — Gamyra</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <section class="page-header">
+    <div class="container">
+      <span class="hero-badge" style="margin-bottom:10px;">Save Up to 25% + Free Perks</span>
+      <h1>Gamyra Offers & Combo Packs</h1>
+      <p>Copy any coupon code or click <strong>Book with Offer</strong> to auto-apply real discounts pulled directly from our database.</p>
+    </div>
+  </section>
+
+  <main class="container section-sm">
+    <div class="sub-tabs" style="margin-bottom:24px;">
+      <button class="sub-tab active" data-filter="ALL">All Offers</button>
+      <button class="sub-tab" data-filter="COMBO">Combo Packs</button>
+      <button class="sub-tab" data-filter="FIRST_RIDE">First Ride</button>
+      <button class="sub-tab" data-filter="LONG_TRIP">Long Trips</button>
+      <button class="sub-tab" data-filter="STUDENT">Budget / Student</button>
+    </div>
+
+    <div class="offers-grid" id="offersGrid">
+      <div class="empty-state"><p>Loading live offers from database...</p></div>
+    </div>
+
+    <section class="section-sm" style="margin-top:24px;">
+      <h2 class="section-title" style="margin-bottom:8px;">All Active Coupon Codes</h2>
+      <p class="section-subtitle" style="margin-bottom:20px;">Tap any code below to copy it instantly for checkout.</p>
+      <div class="table-wrap card">
+        <table class="data-table" style="width:100%;border-collapse:collapse;">
+          <thead style="background:var(--surface-alt);">
+            <tr>
+              <th style="padding:12px 16px;text-align:left;">Coupon Code</th>
+              <th style="padding:12px 16px;text-align:left;">Offer Details</th>
+              <th style="padding:12px 16px;text-align:left;">Discount</th>
+              <th style="padding:12px 16px;text-align:left;">Min Booking</th>
+              <th style="padding:12px 16px;text-align:left;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="couponsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/offers.js"></script>
+</body>
+</html>

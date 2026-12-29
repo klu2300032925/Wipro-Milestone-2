@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Dashboard — Gamyra</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-label">Customer Portal</div>
+      <button class="sidebar-btn active" data-tab="overview">Overview</button>
+      <button class="sidebar-btn" data-tab="bookings">My Bookings</button>
+      <button class="sidebar-btn" data-tab="payments">Payment History</button>
+      <button class="sidebar-btn" data-tab="support">Breakdowns &amp; Extensions</button>
+      <button class="sidebar-btn" data-tab="notifications">Notifications</button>
+      <button class="sidebar-btn" data-tab="feedback">My Feedback</button>
+      <div class="sidebar-label">Account</div>
+      <button class="sidebar-btn" data-tab="profile">My Profile & License</button>
+      <button class="sidebar-btn" data-tab="password">Change Password</button>
+      <a class="sidebar-btn" href="/vehicles.html">Browse Vehicles</a>
+      <button class="sidebar-btn" onclick="logoutUser()">Logout</button>
+    </aside>
+
+    <main class="dashboard-main">
+      <!-- Overview -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="dash-header">
+          <div>
+            <h1>Welcome, <span id="custWelcomeName">Customer</span></h1>
+            <p>Manage your reservations, view payment receipts, and keep your driving profile up to date.</p>
+          </div>
+          <a href="/vehicles.html" class="btn btn-primary">+ Book a Vehicle</a>
+        </div>
+
+        <div id="verificationNotice"></div>
+
+        <div class="stats-grid">
+          <div class="stat-card accent-blue"><div class="stat-label">Total Bookings</div><div class="stat-value" id="csTotal">0</div></div>
+          <div class="stat-card accent-amber"><div class="stat-label">Pending Approval</div><div class="stat-value" id="csPending">0</div></div>
+          <div class="stat-card accent-cyan"><div class="stat-label">Confirmed / Active</div><div class="stat-value" id="csActive">0</div></div>
+          <div class="stat-card accent-green"><div class="stat-label">Completed Trips</div><div class="stat-value" id="csCompleted">0</div></div>
+          <div class="stat-card accent-blue"><div class="stat-label">Total Spent</div><div class="stat-value" id="csSpent">₹0.00</div></div>
+        </div>
+
+        <h3 style="margin:0 0 12px;">Recent Bookings</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Code</th><th>Vehicle</th><th>Pickup</th><th>Return</th><th>Total</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="recentBookingsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- My Bookings -->
+      <section class="tab-panel" id="tab-bookings">
+        <div class="dash-header">
+          <div><h1>My Bookings</h1><p>View full rental charge breakdowns, complete payments, or cancel eligible bookings.</p></div>
+          <a href="/vehicles.html" class="btn btn-primary">+ New Booking</a>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Code</th><th>Vehicle</th><th>Dates</th><th>Total / Deposit</th><th>Paid / Due</th><th>Status / Refund</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="allBookingsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Payment History -->
+      <section class="tab-panel" id="tab-payments">
+        <div class="dash-header">
+          <div><h1>Payment History</h1><p>Track all your transactions and print official payment receipts.</p></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Receipt #</th><th>Booking</th><th>Vehicle</th><th>Method</th><th>Amount</th><th>Status</th><th>Date</th><th>Receipt</th></tr>
+            </thead>
+            <tbody id="paymentsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Breakdowns, Accidents & Booking Extensions -->
+      <section class="tab-panel" id="tab-support">
+        <div class="dash-header">
+          <div>
+            <h1>Breakdowns, Damage Reports &amp; Extensions</h1>
+            <p>24/7 Support Helpline: <strong>+91 1800-120-GAMYRA</strong> (<code>support@gamyra.in</code>) &middot; <strong>₹0 charge</strong> for normal mechanical failures.</p>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-danger btn-sm" onclick="openIncidentModal()">+ Report Breakdown / Accident</button>
+            <button class="btn btn-primary btn-sm" onclick="openExtensionModal()">+ Request Extension</button>
+          </div>
+        </div>
+        <h3 style="margin:0 0 10px;">My Breakdown / Damage / Accident Reports</h3>
+        <div class="table-wrap" style="margin-bottom:24px;">
+          <table class="data-table">
+            <thead><tr><th>Booking</th><th>Vehicle</th><th>Type</th><th>Severity</th><th>Repair Est.</th><th>Your Liability</th><th>Status</th></tr></thead>
+            <tbody id="custIncidentsBody"></tbody>
+          </table>
+        </div>
+        <h3 style="margin:0 0 10px;">My Booking Extension Requests</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Booking</th><th>Vehicle</th><th>Current Return</th><th>Requested Return</th><th>Est. Extra Charge</th><th>Status</th></tr></thead>
+            <tbody id="custExtensionsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Notifications -->
+      <section class="tab-panel" id="tab-notifications">
+        <div class="dash-header">
+          <div><h1>My Notifications</h1><p>Booking confirmations, payment receipts, return updates, and welcome messages.</p></div>
+          <button class="btn btn-outline btn-sm" onclick="markAllCustomerNotifsRead()">Mark All Read</button>
+        </div>
+        <div class="card"><div class="card-body" id="custNotifsContainer"></div></div>
+      </section>
+
+      <!-- Feedback -->
+      <section class="tab-panel" id="tab-feedback">
+        <div class="dash-header">
+          <div><h1>Ratings &amp; Feedback</h1><p>Share your experience with vehicles you have booked to help other Gamyra customers.</p></div>
+          <button class="btn btn-primary btn-sm" onclick="openFeedbackModal()">+ Give Feedback</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Booking</th><th>Vehicle</th><th>Rating</th><th>Comment</th><th>Date</th></tr></thead>
+            <tbody id="custFeedbackBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section class="tab-panel" id="tab-profile">
+        <div class="dash-header">
+          <div><h1>My Profile & Driving License</h1><p>Keep your contact information and identity verification documents current.</p></div>
+          <div id="profileVerifyBadge"></div>
+        </div>
+        <div class="card" style="max-width:740px;">
+          <div class="card-body">
+            <form id="profileForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="pFullName">Full Name *</label>
+                  <input type="text" id="pFullName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label for="pEmail">Email Address</label>
+                  <input type="email" id="pEmail" class="form-control" disabled>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="pPhone">Phone Number *</label>
+                  <input type="tel" id="pPhone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label for="pDob">Date of Birth</label>
+                  <input type="date" id="pDob" class="form-control">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="pAddress">Address</label>
+                <input type="text" id="pAddress" class="form-control">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="pLicense">Driving License Number</label>
+                  <input type="text" id="pLicense" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label for="pLicenseExpiry">License Expiry Date</label>
+                  <input type="date" id="pLicenseExpiry" class="form-control">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="pIdType">ID Proof Type</label>
+                  <select id="pIdType" class="form-control">
+                    <option value="">Select</option>
+                    <option value="Passport">Passport</option>
+                    <option value="National ID">National ID</option>
+                    <option value="Driver License">Driver License</option>
+                    <option value="Voter ID">Voter ID</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pIdNum">ID Proof Number</label>
+                  <input type="text" id="pIdNum" class="form-control">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Profile Updates</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Change Password -->
+      <section class="tab-panel" id="tab-password">
+        <div class="dash-header">
+          <div><h1>Change Password</h1><p>Use a strong password to protect your account.</p></div>
+        </div>
+        <div class="card" style="max-width:480px;">
+          <div class="card-body">
+            <form id="passwordForm">
+              <div class="form-group">
+                <label for="curPwd">Current Password *</label>
+                <input type="password" id="curPwd" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="newPwd">New Password *</label>
+                <input type="password" id="newPwd" class="form-control" required minlength="6">
+              </div>
+              <div class="form-group">
+                <label for="confNewPwd">Confirm New Password *</label>
+                <input type="password" id="confNewPwd" class="form-control" required minlength="6">
+              </div>
+              <button type="submit" class="btn btn-primary">Update Password</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Pay Booking Modal -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Pay for Booking</h3>
+        <button class="close-btn" onclick="closeModal('payModal')">&times;</button>
+      </div>
+      <form id="payForm">
+        <div class="modal-body">
+          <input type="hidden" id="payBookingId">
+          <div id="payBookingInfo" class="alert alert-info"></div>
+          <div class="form-group">
+            <label for="payAmount">Amount (₹) *</label>
+            <input type="number" step="0.01" min="0.01" id="payAmount" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="payMethod">Payment Method *</label>
+            <select id="payMethod" class="form-control" required>
+              <option value="CARD">Credit / Debit Card</option>
+              <option value="UPI">UPI</option>
+              <option value="NET_BANKING">Net Banking</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="payRef">Transaction Reference (Optional)</label>
+            <input type="text" id="payRef" class="form-control" placeholder="Auto-generated if left blank">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('payModal')">Cancel</button>
+          <button type="submit" class="btn btn-success">Complete Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Incident / Breakdown Modal -->
+  <div class="modal-backdrop" id="incidentModal">
+    <div class="modal">
+      <div class="modal-header"><h3>Report Breakdown / Accident / Damage</h3><button class="close-btn" onclick="closeModal('incidentModal')">&times;</button></div>
+      <form id="incidentForm">
+        <div class="modal-body">
+          <div class="form-group"><label>Booking *</label><select id="incBookingId" class="form-control" required></select></div>
+          <div class="form-row">
+            <div class="form-group"><label>Type *</label>
+              <select id="incType" class="form-control"><option value="BREAKDOWN">Mechanical Breakdown (₹0 if normal fault)</option><option value="DAMAGE">Vehicle Damage</option><option value="ACCIDENT">Accident</option></select>
+            </div>
+            <div class="form-group"><label>Severity *</label>
+              <select id="incSeverity" class="form-control"><option value="LOW">LOW</option><option value="MEDIUM" selected>MEDIUM</option><option value="HIGH">HIGH</option></select>
+            </div>
+          </div>
+          <div class="form-group"><label>Location</label><input type="text" id="incLocation" class="form-control" placeholder="Highway / street / landmark"></div>
+          <div class="form-group"><label>Description *</label><textarea id="incDesc" class="form-control" required placeholder="Describe what happened..."></textarea></div>
+          <div class="form-group"><label>Photo Evidence (Optional JPG/PNG/WEBP)</label><input type="file" id="incPhoto" class="form-control" accept="image/jpeg,image/png,image/webp"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('incidentModal')">Cancel</button>
+          <button type="submit" class="btn btn-danger">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Booking Extension Modal -->
+  <div class="modal-backdrop" id="extensionModal">
+    <div class="modal">
+      <div class="modal-header"><h3>Request Booking Extension</h3><button class="close-btn" onclick="closeModal('extensionModal')">&times;</button></div>
+      <form id="extensionForm">
+        <div class="modal-body">
+          <div class="form-group"><label>Booking *</label><select id="extBookingId" class="form-control" required></select></div>
+          <div class="form-group"><label>New Return Date &amp; Time *</label><input type="datetime-local" id="extNewReturn" class="form-control" required></div>
+          <div class="form-group"><label>Reason (Optional)</label><input type="text" id="extReason" class="form-control" placeholder="Flight delayed, trip extended..."></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('extensionModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Send Extension Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div class="modal-backdrop" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header"><h3>Rate Your Rental Experience</h3><button class="close-btn" onclick="closeModal('feedbackModal')">&times;</button></div>
+      <form id="feedbackForm">
+        <div class="modal-body">
+          <div class="form-group"><label>Booking *</label><select id="fbBookingId" class="form-control" required></select></div>
+          <div class="form-group"><label>Rating (Click a Star) *</label>
+            <div class="star-picker" id="modalStarPicker">
+              <button type="button" class="star-btn active" data-val="1">★</button>
+              <button type="button" class="star-btn active" data-val="2">★</button>
+              <button type="button" class="star-btn active" data-val="3">★</button>
+              <button type="button" class="star-btn active" data-val="4">★</button>
+              <button type="button" class="star-btn active" data-val="5">★</button>
+              <span id="modalRatingLabel" style="margin-left:6px;font-size:0.86rem;font-weight:700;">5 / 5 — Excellent</span>
+            </div>
+            <input type="hidden" id="fbRating" value="5">
+          </div>
+          <div class="form-group"><label>Your Review / Feedback</label><textarea id="fbComment" class="form-control" placeholder="How was the vehicle condition, cleanliness, and service?"></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('feedbackModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Payment Receipt</h3>
+        <button class="close-btn" onclick="closeModal('receiptModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="receiptModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('receiptModal')">Close</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/customer-dashboard.js"></script>
+</body>
+</html>

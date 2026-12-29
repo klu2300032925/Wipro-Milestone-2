@@ -1,0 +1,184 @@
+{
+  "info": {
+    "name": "Student Management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Create",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentName\": \"Asha\",\n  \"department\": \"CSE\",\n  \"email\": \"asha@example.com\",\n  \"marks\": 85,\n  \"address\": {\n    \"street\": \"MG Road\",\n    \"city\": \"Hyderabad\"\n  }\n}"
+        }
+      }
+    },
+    {
+      "name": "02 Get all",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/students"
+      }
+    },
+    {
+      "name": "03 Get by id",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/students/1"
+      }
+    },
+    {
+      "name": "04 Update",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:8080/students/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentName\": \"Asha\",\n  \"department\": \"CSE\",\n  \"email\": \"asha@example.com\",\n  \"marks\": 92,\n  \"address\": {\n    \"street\": \"MG Road\",\n    \"city\": \"Hyderabad\"\n  }\n}"
+        }
+      }
+    },
+    {
+      "name": "05 By department",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/students/department/CSE"
+      }
+    },
+    {
+      "name": "06 By name",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/students/name/Asha"
+      }
+    },
+    {
+      "name": "07 Marks above",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/students/marks-above/80"
+      }
+    },
+    {
+      "name": "08 Page by name",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/students/page?page=0&size=5&sortBy=studentName"
+      }
+    },
+    {
+      "name": "09 Page by marks",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/students/page?page=0&size=5&sortBy=marks"
+      }
+    },
+    {
+      "name": "10 JPQL range",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/students/marks-range?min=50&max=100"
+      }
+    },
+    {
+      "name": "11 JPQL search",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/students/search?keyword=as"
+      }
+    },
+    {
+      "name": "12 Add department",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/departments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"CSE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "13 Assign department",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:8080/students/1/department/1"
+      }
+    },
+    {
+      "name": "14 Add course",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/courses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Java\"\n}"
+        }
+      }
+    },
+    {
+      "name": "15 Enroll",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:8080/students/1/courses/1"
+      }
+    },
+    {
+      "name": "16 Validation error",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentName\": \"\",\n  \"email\": \"bad\",\n  \"marks\": 150\n}"
+        }
+      }
+    },
+    {
+      "name": "17 Not found",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/students/999"
+      }
+    },
+    {
+      "name": "18 Delete (run last)",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:8080/students/1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Fleet — Gamyra</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <section class="page-header">
+    <div class="container">
+      <h1>Explore Our Fleet</h1>
+      <p>Search, filter, and check live date availability across every vehicle in our database.</p>
+    </div>
+  </section>
+
+  <main class="container section-sm">
+    <div class="category-pills-bar" id="categoryPillsBar"></div>
+    <div class="catalog-layout">
+      <aside class="card filter-panel">
+        <div class="card-body">
+          <h3 style="margin:0 0 16px;font-size:1.05rem;">Filter Vehicles</h3>
+          <form id="filterForm">
+            <div class="form-group">
+              <label for="fQuery">Keyword</label>
+              <input type="text" id="fQuery" class="form-control" placeholder="Name, model, plate...">
+            </div>
+            <div class="form-group">
+              <label for="fCategory">Category</label>
+              <select id="fCategory" class="form-control"><option value="">All Categories</option></select>
+            </div>
+            <div class="form-group">
+              <label for="fBrand">Brand</label>
+              <select id="fBrand" class="form-control"><option value="">All Brands</option></select>
+            </div>
+            <div class="form-group">
+              <label for="fFuel">Fuel Type</label>
+              <select id="fFuel" class="form-control">
+                <option value="">Any Fuel</option>
+                <option value="Petrol">Petrol</option>
+                <option value="Diesel">Diesel</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="Electric">Electric</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fTransmission">Transmission</label>
+              <select id="fTransmission" class="form-control">
+                <option value="">Any</option>
+                <option value="Automatic">Automatic</option>
+                <option value="Manual">Manual</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fSeats">Minimum Seats</label>
+              <select id="fSeats" class="form-control">
+                <option value="">Any</option>
+                <option value="2">2+ Seats</option>
+                <option value="4">4+ Seats</option>
+                <option value="5">5+ Seats</option>
+                <option value="7">7+ Seats</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fMaxPrice">Max Daily Price (₹)</label>
+              <input type="number" id="fMaxPrice" class="form-control" min="1" step="100" placeholder="e.g. 5000">
+            </div>
+            <div class="form-group">
+              <label for="fStatus">Status</label>
+              <select id="fStatus" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="AVAILABLE">Available</option>
+                <option value="BOOKED">Booked</option>
+                <option value="MAINTENANCE">Maintenance</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fPickup">Available From</label>
+              <input type="datetime-local" id="fPickup" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="fReturn">Available Until</label>
+              <input type="datetime-local" id="fReturn" class="form-control">
+              <div class="form-hint">Leave both dates blank to view all vehicles (including booked).</div>
+            </div>
+            <div class="form-group">
+              <label for="fSort">Sort By</label>
+              <select id="fSort" class="form-control">
+                <option value="">Newest First</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="year_desc">Year: Newest</option>
+                <option value="name_asc">Name: A to Z</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="submit" class="btn btn-primary" style="flex:1;">Apply</button>
+              <button type="button" class="btn btn-outline" id="resetFiltersBtn">Reset</button>
+            </div>
+          </form>
+        </div>
+      </aside>
+
+      <section>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+          <div id="resultCount" style="color:var(--text-muted);font-weight:600;">Loading vehicles...</div>
+        </div>
+        <div class="vehicles-grid" id="vehiclesGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/vehicles.js"></script>
+</body>
+</html>

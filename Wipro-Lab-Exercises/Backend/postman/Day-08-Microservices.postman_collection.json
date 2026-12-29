@@ -1,0 +1,80 @@
+{
+  "info": {
+    "name": "Day-08 Microservices",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Student - create",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8081/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Asha\", \"department\": \"CSE\", \"email\": \"asha@example.com\"}"
+        }
+      }
+    },
+    {
+      "name": "Student - get all",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8081/students"
+      }
+    },
+    {
+      "name": "Course - create",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8082/courses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Java\", \"credits\": 4}"
+        }
+      }
+    },
+    {
+      "name": "Course - get all",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8082/courses"
+      }
+    },
+    {
+      "name": "Marks - create",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8083/marks",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"studentId\": 1, \"courseId\": 1, \"score\": 85}"
+        }
+      }
+    },
+    {
+      "name": "Marks - get all",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8083/marks"
+      }
+    }
+  ]
+}

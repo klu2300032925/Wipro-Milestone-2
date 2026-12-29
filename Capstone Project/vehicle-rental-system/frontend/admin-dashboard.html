@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Gamyra</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-label">Overview</div>
+      <button class="sidebar-btn active" data-tab="overview">Dashboard</button>
+      <div class="sidebar-label">Fleet Management</div>
+      <button class="sidebar-btn" data-tab="vehicles">Vehicles</button>
+      <button class="sidebar-btn" data-tab="categories">Categories & Brands</button>
+      <button class="sidebar-btn" data-tab="maintenance">Maintenance</button>
+      <div class="sidebar-label">Operations</div>
+      <button class="sidebar-btn" data-tab="customers">Customers</button>
+      <button class="sidebar-btn" data-tab="bookings">Bookings & Returns</button>
+      <button class="sidebar-btn" data-tab="payments">Payments</button>
+      <button class="sidebar-btn" data-tab="coupons">Coupons & Discounts</button>
+      <button class="sidebar-btn" data-tab="offers">Offers & Combos</button>
+      <div class="sidebar-label">Policies &amp; Support</div>
+      <button class="sidebar-btn" data-tab="policies">Policies &amp; Deposits</button>
+      <button class="sidebar-btn" data-tab="inspections">Inspections &amp; Photos</button>
+      <button class="sidebar-btn" data-tab="incidents">Incidents &amp; Extensions</button>
+      <button class="sidebar-btn" data-tab="feedback">Reviews &amp; Notifications</button>
+      <div class="sidebar-label">Analytics</div>
+      <button class="sidebar-btn" data-tab="reports">Revenue Reports</button>
+      <div class="sidebar-label">Access</div>
+      <button class="sidebar-btn" data-tab="admins">Admin Accounts</button>
+      <button class="sidebar-btn" data-tab="password">Change Password</button>
+      <button class="sidebar-btn" onclick="logoutUser()">Logout</button>
+    </aside>
+
+    <main class="dashboard-main">
+      <!-- OVERVIEW -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="dash-header">
+          <div>
+            <h1>Admin Overview</h1>
+            <p>Live fleet, customer, booking, and revenue metrics queried directly from MySQL.</p>
+          </div>
+          <button class="btn btn-outline" onclick="refreshAllAdmin()">Refresh Data</button>
+        </div>
+
+        <div class="stats-grid" id="adminKpiGrid">
+          <div class="stat-card accent-blue"><div class="stat-label">Total Vehicles</div><div class="stat-value" id="kpiTotalVehicles">0</div></div>
+          <div class="stat-card accent-green"><div class="stat-label">Available Vehicles</div><div class="stat-value" id="kpiAvailableVehicles">0</div></div>
+          <div class="stat-card accent-cyan"><div class="stat-label">Booked Vehicles</div><div class="stat-value" id="kpiBookedVehicles">0</div></div>
+          <div class="stat-card accent-red"><div class="stat-label">Under Maintenance</div><div class="stat-value" id="kpiMaintenanceVehicles">0</div></div>
+          <div class="stat-card accent-blue"><div class="stat-label">Total Customers</div><div class="stat-value" id="kpiTotalCustomers">0</div></div>
+          <div class="stat-card accent-amber"><div class="stat-label">Total Bookings</div><div class="stat-value" id="kpiTotalBookings">0</div></div>
+          <div class="stat-card accent-green"><div class="stat-label">Total Revenue</div><div class="stat-value" id="kpiTotalRevenue">₹0.00</div></div>
+          <div class="stat-card accent-red"><div class="stat-label">Maintenance Cost</div><div class="stat-value" id="kpiMaintCost">₹0.00</div></div>
+        </div>
+
+        <div class="two-col-grid" style="margin-bottom:24px;">
+          <div class="card"><div class="card-body">
+            <h3 style="margin:0 0 12px;">Booking Breakdown</h3>
+            <div class="price-line"><span>Pending Approval</span><strong id="kpiPendingBookings">0</strong></div>
+            <div class="price-line"><span>Confirmed</span><strong id="kpiConfirmedBookings">0</strong></div>
+            <div class="price-line"><span>Active Trips</span><strong id="kpiActiveBookings">0</strong></div>
+            <div class="price-line"><span>Completed</span><strong id="kpiCompletedBookings">0</strong></div>
+            <div class="price-line"><span>Cancelled</span><strong id="kpiCancelledBookings">0</strong></div>
+          </div></div>
+          <div class="card"><div class="card-body">
+            <h3 style="margin:0 0 12px;">Financial Snapshot</h3>
+            <div class="price-line"><span>Gross Paid Revenue</span><strong style="color:var(--success);" id="snapGross">₹0.00</strong></div>
+            <div class="price-line"><span>Maintenance Expenses</span><strong style="color:var(--danger);" id="snapMaint">₹0.00</strong></div>
+            <div class="price-line total"><span>Net Operating Revenue</span><span id="snapNet">₹0.00</span></div>
+          </div></div>
+        </div>
+
+        <h3 style="margin:0 0 12px;">Recent Bookings</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Code</th><th>Customer</th><th>Vehicle</th><th>Pickup</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody id="overviewRecentBookings"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VEHICLES -->
+      <section class="tab-panel" id="tab-vehicles">
+        <div class="dash-header">
+          <div><h1>Vehicle Management</h1><p>Add, edit, delete, upload images, and manage availability statuses.</p></div>
+          <button class="btn btn-primary" onclick="openVehicleModal()">+ Add Vehicle</button>
+        </div>
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input type="text" id="vehSearch" class="form-control" placeholder="Search name, model, plate...">
+            <select id="vehStatusFilter" class="form-control">
+              <option value="">All Statuses</option>
+              <option value="AVAILABLE">Available</option>
+              <option value="BOOKED">Booked</option>
+              <option value="MAINTENANCE">Maintenance</option>
+            </select>
+            <button class="btn btn-outline" onclick="loadAdminVehicles()">Filter</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Image</th><th>Vehicle</th><th>Plate #</th><th>Category / Brand</th><th>Specs</th><th>Rates</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminVehiclesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CATEGORIES & BRANDS -->
+      <section class="tab-panel" id="tab-categories">
+        <div class="dash-header">
+          <div><h1>Categories & Brands</h1><p>Organize your fleet taxonomy for search and filtering.</p></div>
+        </div>
+        <div class="two-col-grid">
+          <div>
+            <div class="toolbar">
+              <h3 style="margin:0;">Vehicle Categories</h3>
+              <button class="btn btn-primary btn-sm" onclick="openCategoryModal()">+ Add Category</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Description</th><th>Active</th><th>Actions</th></tr></thead>
+                <tbody id="adminCategoriesBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <div class="toolbar">
+              <h3 style="margin:0;">Vehicle Brands</h3>
+              <button class="btn btn-primary btn-sm" onclick="openBrandModal()">+ Add Brand</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Country</th><th>Active</th><th>Actions</th></tr></thead>
+                <tbody id="adminBrandsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CUSTOMERS -->
+      <section class="tab-panel" id="tab-customers">
+        <div class="dash-header">
+          <div><h1>Customer Management</h1><p>View customer records, verify driving licenses and IDs, edit or remove accounts.</p></div>
+        </div>
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input type="text" id="custSearch" class="form-control" placeholder="Search name, email, phone, license...">
+            <button class="btn btn-outline" onclick="loadAdminCustomers()">Search</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Name / Email</th><th>Phone</th><th>License #</th><th>ID Proof</th><th>Verification</th><th>Account</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminCustomersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BOOKINGS -->
+      <section class="tab-panel" id="tab-bookings">
+        <div class="dash-header">
+          <div><h1>Bookings & Vehicle Returns</h1><p>Confirm, reject, edit, activate trips, cancel, and process returns with late/damage fees.</p></div>
+          <button class="btn btn-outline" onclick="exportCsv('bookings')">Export Bookings CSV</button>
+        </div>
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input type="text" id="bkSearch" class="form-control" placeholder="Code, customer, vehicle...">
+            <select id="bkStatusFilter" class="form-control">
+              <option value="">All Statuses</option>
+              <option value="PENDING">Pending</option>
+              <option value="CONFIRMED">Confirmed</option>
+              <option value="ACTIVE">Active</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+            <button class="btn btn-outline" onclick="loadAdminBookings()">Filter</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Code</th><th>Customer</th><th>Vehicle</th><th>Schedule</th><th>Total / Due</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminBookingsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PAYMENTS -->
+      <section class="tab-panel" id="tab-payments">
+        <div class="dash-header">
+          <div><h1>Payment Management</h1><p>Record offline/manual payments, manage statuses, and generate receipts.</p></div>
+          <button class="btn btn-primary" onclick="openRecordPaymentModal()">+ Record Payment</button>
+        </div>
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input type="text" id="paySearch" class="form-control" placeholder="Receipt #, booking, customer...">
+            <select id="payStatusFilter" class="form-control">
+              <option value="">All Statuses</option>
+              <option value="PENDING">Pending</option>
+              <option value="PAID">Paid</option>
+              <option value="FAILED">Failed</option>
+              <option value="REFUNDED">Refunded</option>
+            </select>
+            <button class="btn btn-outline" onclick="loadAdminPayments()">Filter</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Receipt #</th><th>Booking</th><th>Customer</th><th>Method</th><th>Amount</th><th>Status</th><th>Paid At</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminPaymentsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MAINTENANCE -->
+      <section class="tab-panel" id="tab-maintenance">
+        <div class="dash-header">
+          <div><h1>Maintenance Management</h1><p>Track service history and expenses. Vehicles automatically switch to MAINTENANCE while in progress.</p></div>
+          <button class="btn btn-primary" onclick="openMaintenanceModal()">+ Add Maintenance</button>
+        </div>
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <select id="maintStatusFilter" class="form-control">
+              <option value="">All Statuses</option>
+              <option value="SCHEDULED">Scheduled</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+            <button class="btn btn-outline" onclick="loadAdminMaintenance()">Filter</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Vehicle</th><th>Service Title</th><th>Type</th><th>Vendor</th><th>Date</th><th>Cost</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminMaintenanceBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- COUPONS -->
+      <section class="tab-panel" id="tab-coupons">
+        <div class="dash-header">
+          <div><h1>Coupons & Discounts</h1><p>Create percentage or flat promotional codes with validity windows and usage limits.</p></div>
+          <button class="btn btn-primary" onclick="openCouponModal()">+ Create Coupon</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Code</th><th>Discount</th><th>Min Order</th><th>Max Cap</th><th>Valid Period</th><th>Usage</th><th>Active</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminCouponsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- OFFERS & COMBOS -->
+      <section class="tab-panel" id="tab-offers">
+        <div class="dash-header">
+          <div><h1>Offers &amp; Combo Packs</h1><p>Manage promotional banners and combo deals displayed on the Home &amp; Offers pages.</p></div>
+          <button class="btn btn-primary" onclick="openOfferModal()">+ Create Offer</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Title</th><th>Badge</th><th>Type</th><th>Discount</th><th>Coupon</th><th>Valid Until</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminOffersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- POLICIES & DEPOSITS -->
+      <section class="tab-panel" id="tab-policies">
+        <div class="dash-header">
+          <div><h1>Rental Policies, Deposits &amp; Penalties</h1><p>Configure refundable security deposits, KM limits, fuel/EV penalties, late fees, cancellation windows &amp; safety rules per category.</p></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Category</th><th>Deposit</th><th>Daily KM</th><th>Extra/KM</th><th>Late/Hr</th><th>Free Cancel</th><th>Min Age</th><th>Action</th></tr>
+            </thead>
+            <tbody id="adminPoliciesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- INSPECTIONS & PHOTOS -->
+      <section class="tab-panel" id="tab-inspections">
+        <div class="dash-header">
+          <div><h1>Vehicle Inspections &amp; Photos</h1><p>Capture pre-pickup &amp; post-return photos, fuel level, EV battery %, odometer readings &amp; existing scratches.</p></div>
+          <button class="btn btn-primary" onclick="openInspectionModal()">+ Record Inspection</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Booking</th><th>Vehicle</th><th>Type</th><th>Fuel / EV %</th><th>Odometer</th><th>Condition</th><th>Photos</th><th>Date</th></tr>
+            </thead>
+            <tbody id="adminInspectionsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- INCIDENTS & EXTENSIONS -->
+      <section class="tab-panel" id="tab-incidents">
+        <div class="dash-header">
+          <div><h1>Breakdowns, Damages &amp; Extensions</h1><p>Review customer incident reports (normal mechanical faults = ₹0 charge) and approve/reject booking extension requests.</p></div>
+        </div>
+        <h3 style="margin:0 0 10px;">Incident / Breakdown / Accident Reports</h3>
+        <div class="table-wrap" style="margin-bottom:24px;">
+          <table class="data-table">
+            <thead><tr><th>Booking</th><th>Customer / Vehicle</th><th>Type</th><th>Severity</th><th>Repair Est.</th><th>Liability</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="adminIncidentsBody"></tbody>
+          </table>
+        </div>
+        <h3 style="margin:0 0 10px;">Booking Extension Requests</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Booking</th><th>Customer / Vehicle</th><th>Current Return</th><th>Requested Return</th><th>Est. Extra</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="adminExtensionsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- REVIEWS & NOTIFICATIONS LOG -->
+      <section class="tab-panel" id="tab-feedback">
+        <div class="dash-header">
+          <div><h1>Customer Feedback &amp; Notification Log</h1><p>Moderate customer ratings/reviews and audit all notifications sent by <code>NotificationService</code>.</p></div>
+        </div>
+        <h3 style="margin:0 0 10px;">Customer Ratings &amp; Feedback</h3>
+        <div class="table-wrap" style="margin-bottom:24px;">
+          <table class="data-table">
+            <thead><tr><th>Booking</th><th>Customer</th><th>Vehicle</th><th>Rating</th><th>Comment</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody id="adminFeedbackBody"></tbody>
+          </table>
+        </div>
+        <h3 style="margin:0 0 10px;">Recent System Notifications</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Recipient</th><th>Title</th><th>Message</th><th>Ref</th><th>Type</th><th>Sent At</th></tr></thead>
+            <tbody id="adminNotifsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="tab-panel" id="tab-reports">
+        <div class="dash-header">
+          <div><h1>Revenue & Operations Reports</h1><p>Analyze daily, monthly, and yearly revenue performance and export CSV reports.</p></div>
+          <div class="toolbar-group">
+            <button class="btn btn-primary" onclick="exportCsv('revenue')">Export Revenue CSV</button>
+            <button class="btn btn-outline" onclick="exportCsv('bookings')">Export Bookings CSV</button>
+          </div>
+        </div>
+
+        <div class="sub-tabs">
+          <button class="sub-tab active" data-period="daily">Daily (30 Days)</button>
+          <button class="sub-tab" data-period="monthly">Monthly (12 Months)</button>
+          <button class="sub-tab" data-period="yearly">Yearly (5 Years)</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card accent-green"><div class="stat-label">Period Revenue</div><div class="stat-value" id="repTotalRevenue">₹0.00</div></div>
+          <div class="stat-card accent-blue"><div class="stat-label">Paid Transactions</div><div class="stat-value" id="repTotalTx">0</div></div>
+          <div class="stat-card accent-amber"><div class="stat-label">Pending Bookings</div><div class="stat-value" id="repPending">0</div></div>
+          <div class="stat-card accent-cyan"><div class="stat-label">Completed Bookings</div><div class="stat-value" id="repCompleted">0</div></div>
+          <div class="stat-card accent-red"><div class="stat-label">Cancelled Bookings</div><div class="stat-value" id="repCancelled">0</div></div>
+        </div>
+
+        <div class="chart-card">
+          <h3 style="margin:0 0 12px;">Revenue Chart (<span id="chartPeriodTitle">Daily</span>)</h3>
+          <canvas id="revenueChart" class="chart-canvas" width="960" height="290"></canvas>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Period Label</th><th>Transactions</th><th>Revenue (INR ₹)</th></tr></thead>
+            <tbody id="revenueTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ADMIN ACCOUNTS -->
+      <section class="tab-panel" id="tab-admins">
+        <div class="dash-header">
+          <div>
+            <h1>Admin Accounts</h1>
+            <p>View all administrators in MySQL and create new admin accounts with your own username and password.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('createAdminModal')">+ Create Admin</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Full Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminAccountsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CHANGE PASSWORD -->
+      <section class="tab-panel" id="tab-password">
+        <div class="dash-header"><div><h1>Change Admin Password</h1></div></div>
+        <div class="card" style="max-width:460px;"><div class="card-body">
+          <form id="adminPwdForm">
+            <div class="form-group"><label for="aCurPwd">Current Password *</label><input type="password" id="aCurPwd" class="form-control" required></div>
+            <div class="form-group"><label for="aNewPwd">New Password *</label><input type="password" id="aNewPwd" class="form-control" required minlength="6"></div>
+            <div class="form-group"><label for="aConfPwd">Confirm New Password *</label><input type="password" id="aConfPwd" class="form-control" required minlength="6"></div>
+            <button type="submit" class="btn btn-primary">Update Password</button>
+          </form>
+        </div></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Vehicle Modal -->
+  <div class="modal-backdrop" id="vehicleModal">
+    <div class="modal modal-lg">
+      <div class="modal-header"><h3 id="vehicleModalTitle">Add Vehicle</h3><button class="close-btn" onclick="closeModal('vehicleModal')">&times;</button></div>
+      <form id="vehicleForm">
+        <div class="modal-body">
+          <input type="hidden" id="vId">
+          <div class="form-row">
+            <div class="form-group"><label>Vehicle Name *</label><input type="text" id="vName" class="form-control" required></div>
+            <div class="form-group"><label>Registration Number *</label><input type="text" id="vRegNo" class="form-control" required></div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Brand *</label><select id="vBrand" class="form-control" required></select></div>
+            <div class="form-group"><label>Category *</label><select id="vCategory" class="form-control" required></select></div>
+            <div class="form-group"><label>Sub-Type (e.g. Scooter, SUV)</label><input type="text" id="vSubType" class="form-control" placeholder="Scooter, Bike, Mini Truck..."></div>
+            <div class="form-group"><label>Model *</label><input type="text" id="vModel" class="form-control" required></div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Fuel Type *</label>
+              <select id="vFuel" class="form-control"><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option></select>
+            </div>
+            <div class="form-group"><label>Transmission *</label>
+              <select id="vTrans" class="form-control"><option>Automatic</option><option>Manual</option></select>
+            </div>
+            <div class="form-group"><label>Seating Capacity *</label><input type="number" id="vSeats" class="form-control" min="1" max="60" value="5" required></div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Year *</label><input type="number" id="vYear" class="form-control" min="1980" max="2035" value="2024" required></div>
+            <div class="form-group"><label>Daily Price (₹) *</label><input type="number" step="0.01" min="0.01" id="vDaily" class="form-control" required></div>
+            <div class="form-group"><label>Hourly Price (₹) *</label><input type="number" step="0.01" min="0.01" id="vHourly" class="form-control" required></div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Color</label><input type="text" id="vColor" class="form-control"></div>
+            <div class="form-group"><label>Mileage</label><input type="text" id="vMileage" class="form-control" placeholder="e.g. 18 km/l"></div>
+            <div class="form-group"><label>Status</label>
+              <select id="vStatus" class="form-control"><option value="AVAILABLE">AVAILABLE</option><option value="BOOKED">BOOKED</option><option value="MAINTENANCE">MAINTENANCE</option></select>
+            </div>
+          </div>
+          <div class="form-group"><label>Upload Image (JPG/PNG/WEBP, max 5MB)</label><input type="file" id="vImageFile" class="form-control" accept="image/jpeg,image/png,image/webp"></div>
+          <div class="form-group"><label>Description</label><textarea id="vDesc" class="form-control"></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('vehicleModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div class="modal-backdrop" id="categoryModal">
+    <div class="modal">
+      <div class="modal-header"><h3 id="catModalTitle">Add Category</h3><button class="close-btn" onclick="closeModal('categoryModal')">&times;</button></div>
+      <form id="categoryForm">
+        <div class="modal-body">
+          <input type="hidden" id="catId">
+          <div class="form-group"><label>Name *</label><input type="text" id="catName" class="form-control" required></div>
+          <div class="form-group"><label>Description</label><textarea id="catDesc" class="form-control"></textarea></div>
+          <div class="form-group"><label><input type="checkbox" id="catActive" checked> Active</label></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('categoryModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Brand Modal -->
+  <div class="modal-backdrop" id="brandModal">
+    <div class="modal">
+      <div class="modal-header"><h3 id="brandModalTitle">Add Brand</h3><button class="close-btn" onclick="closeModal('brandModal')">&times;</button></div>
+      <form id="brandForm">
+        <div class="modal-body">
+          <input type="hidden" id="brId">
+          <div class="form-group"><label>Name *</label><input type="text" id="brName" class="form-control" required></div>
+          <div class="form-group"><label>Country</label><input type="text" id="brCountry" class="form-control"></div>
+          <div class="form-group"><label>Description</label><textarea id="brDesc" class="form-control"></textarea></div>
+          <div class="form-group"><label><input type="checkbox" id="brActive" checked> Active</label></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('brandModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Brand</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Edit Modal -->
+  <div class="modal-backdrop" id="customerModal">
+    <div class="modal">
+      <div class="modal-header"><h3>Edit Customer</h3><button class="close-btn" onclick="closeModal('customerModal')">&times;</button></div>
+      <form id="customerForm">
+        <div class="modal-body">
+          <input type="hidden" id="ecId">
+          <div class="form-row">
+            <div class="form-group"><label>Full Name *</label><input type="text" id="ecName" class="form-control" required></div>
+            <div class="form-group"><label>Phone *</label><input type="text" id="ecPhone" class="form-control" required></div>
+          </div>
+          <div class="form-group"><label>Address</label><input type="text" id="ecAddress" class="form-control"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Driving License #</label><input type="text" id="ecLicense" class="form-control"></div>
+            <div class="form-group"><label>License Expiry</label><input type="date" id="ecLicenseExp" class="form-control"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>ID Proof Type</label><input type="text" id="ecIdType" class="form-control"></div>
+            <div class="form-group"><label>ID Proof Number</label><input type="text" id="ecIdNum" class="form-control"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Verification Status</label>
+              <select id="ecVerify" class="form-control"><option value="PENDING">PENDING</option><option value="VERIFIED">VERIFIED</option><option value="REJECTED">REJECTED</option></select>
+            </div>
+            <div class="form-group"><label>Account Status</label>
+              <select id="ecActive" class="form-control"><option value="true">Active</option><option value="false">Disabled</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('customerModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Booking Modal -->
+  <div class="modal-backdrop" id="editBookingModal">
+    <div class="modal">
+      <div class="modal-header"><h3>Edit Booking Details</h3><button class="close-btn" onclick="closeModal('editBookingModal')">&times;</button></div>
+      <form id="editBookingForm">
+        <div class="modal-body">
+          <input type="hidden" id="ebId">
+          <div class="form-row">
+            <div class="form-group"><label>Pickup Date & Time</label><input type="datetime-local" id="ebPickup" class="form-control" required></div>
+            <div class="form-group"><label>Return Date & Time</label><input type="datetime-local" id="ebReturn" class="form-control" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Pickup Location</label><input type="text" id="ebPickupLoc" class="form-control" required></div>
+            <div class="form-group"><label>Dropoff Location</label><input type="text" id="ebDropoffLoc" class="form-control" required></div>
+          </div>
+          <div class="form-group"><label>Rental Mode</label>
+            <select id="ebMode" class="form-control"><option value="DAILY">DAILY</option><option value="HOURLY">HOURLY</option></select>
+          </div>
+          <div class="form-group"><label>Notes</label><textarea id="ebNotes" class="form-control"></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('editBookingModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vehicle Return Modal -->
+  <div class="modal-backdrop" id="returnModal">
+    <div class="modal">
+      <div class="modal-header"><h3>Process Vehicle Return</h3><button class="close-btn" onclick="closeModal('returnModal')">&times;</button></div>
+      <form id="returnForm">
+        <div class="modal-body">
+          <input type="hidden" id="retBookingId">
+          <div id="retBookingInfo" class="alert alert-info"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Actual Return Date/Time *</label><input type="datetime-local" id="retAt" class="form-control" required></div>
+            <div class="form-group"><label>Condition Status *</label>
+              <select id="retCondition" class="form-control">
+                <option value="GOOD">GOOD</option>
+                <option value="MINOR_DAMAGE">MINOR_DAMAGE</option>
+                <option value="MAJOR_DAMAGE">MAJOR_DAMAGE (Moves to Maintenance)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Fuel Level</label><select id="retFuel" class="form-control"><option>Full</option><option>3/4</option><option>1/2</option><option>1/4</option><option>Empty</option></select></div>
+            <div class="form-group"><label>EV Battery % (EV only)</label><input type="number" id="retBattery" class="form-control" min="0" max="100" placeholder="0-100"></div>
+            <div class="form-group"><label>Odometer Reading (km)</label><input type="number" id="retOdo" class="form-control" min="0"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Damage Repair Estimate (₹)</label><input type="number" step="0.01" min="0" id="retDamageFee" class="form-control" value="0.00"></div>
+            <div class="form-group"><label>Insurance Deductible (₹)</label><input type="number" step="0.01" min="0" id="retDeductible" class="form-control" value="0.00"></div>
+          </div>
+          <div class="form-group"><label><input type="checkbox" id="retInsured"> Apply Insurance Coverage (caps damage fee at deductible)</label></div>
+          <div class="form-group"><label>Inspection / Damage Notes</label><textarea id="retNotes" class="form-control"></textarea></div>
+          <p class="form-hint">Auto-computes late fee, fuel/EV battery shortage vs. pickup inspection, excess KM charge (unless unlimited mileage), and tax.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('returnModal')">Cancel</button>
+          <button type="submit" class="btn btn-success">Complete Return</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Record Payment Modal -->
+  <div class="modal-backdrop" id="recordPaymentModal">
+    <div class="modal">
+      <div class="modal-header"><h3>Record Payment</h3><button class="close-btn" onclick="closeModal('recordPaymentModal')">&times;</button></div>
+      <form id="recordPaymentForm">
+        <div class="modal-body">
+          <div class="form-group"><label>Booking *</label><select id="rpBookingId" class="form-control" required></select></div>
+          <div class="form-row">
+            <div class="form-group"><label>Amount (₹) *</label><input type="number" step="0.01" min="0.01" id="rpAmount" class="form-control" required></div>
+            <div class="form-group"><label>Method *</label>
+              <select id="rpMethod" class="form-control"><option value="CASH">CASH</option><option value="CARD">CARD</option><option value="UPI">UPI</option><option value="NET_BANKING">NET_BANKING</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Status *</label>
+              <select id="rpStatus" class="form-control"><option value="PAID">PAID</option><option value="PENDING">PENDING</option><option value="FAILED">FAILED</option></select>
+            </div>
+            <div class="form-group"><label>Transaction Reference</label><input type="text" id="rpRef" class="form-control"></div>
+          </div>
+          <div class="form-group"><label>Notes</label><input type="text" id="rpNotes" class="form-control"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('recordPaymentModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Record Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Maintenance Modal -->
+  <div class="modal-backdrop" id="maintenanceModal">
+    <div class="modal">
+      <div class="modal-header"><h3 id="maintModalTitle">Add Maintenance Record</h3><button class="close-btn" onclick="closeModal('maintenanceModal')">&times;</button></div>
+      <form id="maintenanceForm">
+        <div class="modal-body">
+          <input type="hidden" id="mId">
+          <div class="form-row">
+            <div class="form-group"><label>Vehicle *</label><select id="mVehicle" class="form-control" required></select></div>
+            <div class="form-group"><label>Service Type *</label><input type="text" id="mType" class="form-control" required placeholder="Oil Change, Brakes, Tires..."></div>
+          </div>
+          <div class="form-group"><label>Title *</label><input type="text" id="mTitle" class="form-control" required></div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Cost (₹) *</label><input type="number" step="0.01" min="0" id="mCost" class="form-control" required></div>
+            <div class="form-group"><label>Service Date *</label><input type="date" id="mDate" class="form-control" required></div>
+            <div class="form-group"><label>Expected Done</label><input type="date" id="mExpDate" class="form-control"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Vendor / Workshop</label><input type="text" id="mVendor" class="form-control"></div>
+            <div class="form-group"><label>Status *</label>
+              <select id="mStatus" class="form-control"><option value="IN_PROGRESS">IN_PROGRESS</option><option value="SCHEDULED">SCHEDULED</option><option value="COMPLETED">COMPLETED</option><option value="CANCELLED">CANCELLED</option></select>
+            </div>
+          </div>
+          <div class="form-group"><label>Description</label><textarea id="mDesc" class="form-control"></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('maintenanceModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Coupon Modal -->
+  <div class="modal-backdrop" id="couponModal">
+    <div class="modal">
+      <div class="modal-header"><h3 id="couponModalTitle">Create Coupon</h3><button class="close-btn" onclick="closeModal('couponModal')">&times;</button></div>
+      <form id="couponForm">
+        <div class="modal-body">
+          <input type="hidden" id="cpId">
+          <div class="form-row">
+            <div class="form-group"><label>Coupon Code *</label><input type="text" id="cpCode" class="form-control" required style="text-transform:uppercase;"></div>
+            <div class="form-group"><label>Discount Type *</label>
+              <select id="cpType" class="form-control"><option value="PERCENTAGE">PERCENTAGE (%)</option><option value="FLAT">FLAT (₹)</option></select>
+            </div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Value *</label><input type="number" step="0.01" min="0.01" id="cpValue" class="form-control" required></div>
+            <div class="form-group"><label>Min Booking (₹)</label><input type="number" step="0.01" min="0" id="cpMin" class="form-control" value="0"></div>
+            <div class="form-group"><label>Max Discount (₹)</label><input type="number" step="0.01" min="0.01" id="cpMax" class="form-control"></div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Valid From *</label><input type="date" id="cpFrom" class="form-control" required></div>
+            <div class="form-group"><label>Valid Until *</label><input type="date" id="cpUntil" class="form-control" required></div>
+            <div class="form-group"><label>Usage Limit</label><input type="number" min="1" id="cpLimit" class="form-control"></div>
+          </div>
+          <div class="form-group"><label>Description</label><input type="text" id="cpDesc" class="form-control"></div>
+          <div class="form-group"><label><input type="checkbox" id="cpActive" checked> Active</label></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('couponModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Coupon</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Offer Modal -->
+  <div class="modal-backdrop" id="offerModal">
+    <div class="modal">
+      <div class="modal-header"><h3 id="offerModalTitle">Create Offer / Combo</h3><button class="close-btn" onclick="closeModal('offerModal')">&times;</button></div>
+      <form id="offerForm">
+        <div class="modal-body">
+          <input type="hidden" id="ofId">
+          <div class="form-row">
+            <div class="form-group"><label>Offer Title *</label><input type="text" id="ofTitle" class="form-control" required maxlength="120"></div>
+            <div class="form-group"><label>Badge *</label><input type="text" id="ofBadge" class="form-control" required placeholder="COMBO / BESTSELLER"></div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Type *</label>
+              <select id="ofType" class="form-control"><option value="COMBO">COMBO</option><option value="FIRST_RIDE">FIRST_RIDE</option><option value="LONG_TRIP">LONG_TRIP</option><option value="STUDENT">STUDENT</option><option value="WEEKEND">WEEKEND</option></select>
+            </div>
+            <div class="form-group"><label>Discount Label *</label><input type="text" id="ofDiscount" class="form-control" required placeholder="20% OFF / FLAT ₹500 OFF"></div>
+            <div class="form-group"><label>Card Theme</label>
+              <select id="ofTheme" class="form-control"><option value="blue">Blue</option><option value="teal">Teal</option><option value="purple">Purple</option><option value="orange">Orange</option><option value="green">Green</option><option value="gold">Gold</option><option value="emerald">Emerald</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Linked Coupon Code</label><input type="text" id="ofCoupon" class="form-control" style="text-transform:uppercase;" placeholder="e.g. FAMILYCOMBO"></div>
+            <div class="form-group"><label>Valid Until *</label><input type="date" id="ofValidUntil" class="form-control" required></div>
+          </div>
+          <div class="form-group"><label>Description *</label><textarea id="ofDesc" class="form-control" required maxlength="300"></textarea></div>
+          <div class="form-group"><label>Included Perks (separate with |)</label><input type="text" id="ofPerks" class="form-control" placeholder="Free GPS|Zero Deposit|Free Cancellation"></div>
+          <div class="form-row">
+            <div class="form-group"><label><input type="checkbox" id="ofFeatured" checked> Featured on Home Page</label></div>
+            <div class="form-group"><label><input type="checkbox" id="ofActive" checked> Active</label></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('offerModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Offer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Admin Modal -->
+  <div class="modal-backdrop" id="createAdminModal">
+    <div class="modal">
+      <div class="modal-header"><h3>Create Admin Account</h3><button class="close-btn" onclick="closeModal('createAdminModal')">&times;</button></div>
+      <form id="createAdminForm">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group"><label>Full Name *</label><input type="text" id="caFullName" class="form-control" required maxlength="120"></div>
+            <div class="form-group"><label>Username *</label><input type="text" id="caUsername" class="form-control" required minlength="3" maxlength="60"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Email *</label><input type="email" id="caEmail" class="form-control" required maxlength="120"></div>
+            <div class="form-group"><label>Phone</label><input type="tel" id="caPhone" class="form-control" maxlength="25"></div>
+          </div>
+          <div class="form-group"><label>Password *</label><input type="password" id="caPassword" class="form-control" required minlength="6" maxlength="100"></div>
+          <p class="form-hint">Password is securely hashed with BCrypt and saved directly into the MySQL <code>admins</code> table.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('createAdminModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Policy Edit Modal -->
+  <div class="modal-backdrop" id="policyModal">
+    <div class="modal modal-lg">
+      <div class="modal-header"><h3 id="policyModalTitle">Edit Category Policy</h3><button class="close-btn" onclick="closeModal('policyModal')">&times;</button></div>
+      <form id="policyForm">
+        <div class="modal-body">
+          <input type="hidden" id="polId">
+          <div class="form-row-3">
+            <div class="form-group"><label>Security Deposit (₹)</label><input type="number" step="0.01" min="0" id="polDeposit" class="form-control" required></div>
+            <div class="form-group"><label>Daily KM Limit</label><input type="number" min="0" id="polKmLimit" class="form-control" required></div>
+            <div class="form-group"><label>Extra KM Rate (₹/km)</label><input type="number" step="0.01" min="0" id="polExtraKm" class="form-control" required></div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Unlimited Mileage Fee (₹/day)</label><input type="number" step="0.01" min="0" id="polUnlimFee" class="form-control" required></div>
+            <div class="form-group"><label>Refuel Penalty (₹/25%)</label><input type="number" step="0.01" min="0" id="polRefuel" class="form-control" required></div>
+            <div class="form-group"><label>EV Penalty (₹/missing %)</label><input type="number" step="0.01" min="0" id="polEvPen" class="form-control" required></div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Late Fee (₹/hr)</label><input type="number" step="0.01" min="0" id="polLateFee" class="form-control" required></div>
+            <div class="form-group"><label>Free Cancel Window (hrs)</label><input type="number" min="0" id="polFreeCancel" class="form-control" required></div>
+            <div class="form-group"><label>Late Cancel Penalty (%)</label><input type="number" step="0.01" min="0" max="100" id="polCancelPct" class="form-control" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Min Driver Age (yrs)</label><input type="number" min="16" max="40" id="polMinAge" class="form-control" required></div>
+            <div class="form-group" style="display:flex;align-items:center;padding-top:22px;"><label><input type="checkbox" id="polUnlimAvail"> Unlimited Mileage Option Available</label></div>
+          </div>
+          <div class="form-group"><label>Safety Rules</label><input type="text" id="polSafety" class="form-control" required></div>
+          <div class="form-group"><label>Fuel / EV Policy Text</label><input type="text" id="polFuel" class="form-control" required></div>
+          <div class="form-group"><label>Damage &amp; Accident Policy</label><input type="text" id="polDamage" class="form-control" required></div>
+          <div class="form-group"><label>Cancellation Policy Text</label><input type="text" id="polCancelText" class="form-control" required></div>
+          <div class="form-group"><label>Insurance Terms</label><input type="text" id="polInsurance" class="form-control" required></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('policyModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Policy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Record Inspection Modal -->
+  <div class="modal-backdrop" id="inspectionModal">
+    <div class="modal">
+      <div class="modal-header"><h3>Record Pickup / Return Inspection</h3><button class="close-btn" onclick="closeModal('inspectionModal')">&times;</button></div>
+      <form id="inspectionForm">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group"><label>Booking *</label><select id="insBookingId" class="form-control" required></select></div>
+            <div class="form-group"><label>Inspection Type *</label>
+              <select id="insType" class="form-control"><option value="PICKUP">PICKUP</option><option value="RETURN">RETURN</option></select>
+            </div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Fuel Level</label><select id="insFuel" class="form-control"><option>Full</option><option>3/4</option><option>1/2</option><option>1/4</option><option>Empty</option></select></div>
+            <div class="form-group"><label>EV Battery %</label><input type="number" id="insBattery" class="form-control" min="0" max="100" placeholder="EV only"></div>
+            <div class="form-group"><label>Odometer (km)</label><input type="number" id="insOdo" class="form-control" min="0"></div>
+          </div>
+          <div class="form-group"><label>Condition *</label>
+            <select id="insCondition" class="form-control"><option value="GOOD">GOOD</option><option value="MINOR_DAMAGE">MINOR_DAMAGE</option><option value="MAJOR_DAMAGE">MAJOR_DAMAGE</option></select>
+          </div>
+          <div class="form-group"><label>Existing Scratches / Pre-handover Marks</label><textarea id="insScratches" class="form-control" placeholder="e.g. Tiny scratch on rear left door"></textarea></div>
+          <div class="form-group"><label>Additional Notes</label><textarea id="insNotes" class="form-control"></textarea></div>
+          <div class="form-group"><label>Upload Inspection Photos (multiple JPG/PNG/WEBP)</label><input type="file" id="insPhotos" class="form-control" accept="image/jpeg,image/png,image/webp" multiple></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('inspectionModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Inspection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal modal-lg">
+      <div class="modal-header"><h3>Payment Receipt</h3><button class="close-btn" onclick="closeModal('receiptModal')">&times;</button></div>
+      <div class="modal-body" id="receiptModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('receiptModal')">Close</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/admin-dashboard.js"></script>
+</body>
+</html>

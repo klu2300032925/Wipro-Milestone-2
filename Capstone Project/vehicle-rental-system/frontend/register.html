@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registration — Gamyra</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="auth-wrapper">
+    <div class="auth-card wide">
+      <div style="text-align:center;margin-bottom:20px;">
+        <h1 style="margin:0 0 6px;font-size:1.75rem;" id="regTitle">Create Account</h1>
+        <p style="margin:0;color:var(--text-muted);font-size:0.93rem;" id="regSubtitle">Register as a customer to book vehicles, or create an admin account saved in MySQL.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-reg-role="CUSTOMER" id="regTabCustomer">Customer Registration</button>
+        <button type="button" class="auth-tab" data-reg-role="ADMIN" id="regTabAdmin">Create Admin Account</button>
+      </div>
+
+      <div id="registerAlert"></div>
+
+      <form id="registerForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fullName">Full Name *</label>
+            <input type="text" id="fullName" class="form-control" required maxlength="120" placeholder="John Doe">
+          </div>
+          <div class="form-group">
+            <label for="email">Email Address *</label>
+            <input type="email" id="email" class="form-control" required maxlength="120" placeholder="john@example.com">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input type="tel" id="phone" class="form-control" required maxlength="25" placeholder="+1 555 234 5678">
+          </div>
+          <div class="form-group">
+            <label for="dateOfBirth">Date of Birth</label>
+            <input type="date" id="dateOfBirth" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="regPassword">Password *</label>
+            <input type="password" id="regPassword" class="form-control" required minlength="6" placeholder="Minimum 6 characters">
+          </div>
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password *</label>
+            <input type="password" id="confirmPassword" class="form-control" required minlength="6" placeholder="Re-enter password">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="address">Residential Address</label>
+          <input type="text" id="address" class="form-control" maxlength="300" placeholder="Street address, city, ZIP">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="drivingLicenseNumber">Driving License Number</label>
+            <input type="text" id="drivingLicenseNumber" class="form-control" maxlength="60" placeholder="DL-123456789">
+          </div>
+          <div class="form-group">
+            <label for="licenseExpiryDate">License Expiry Date</label>
+            <input type="date" id="licenseExpiryDate" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="idProofType">Identity Proof Type</label>
+            <select id="idProofType" class="form-control">
+              <option value="">Select ID type</option>
+              <option value="Passport">Passport</option>
+              <option value="National ID">National ID</option>
+              <option value="Driver License">Driver License</option>
+              <option value="Voter ID">Voter ID</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="idProofNumber">ID Proof Number</label>
+            <input type="text" id="idProofNumber" class="form-control" maxlength="60" placeholder="Document number">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="registerBtn">Create Account & Continue</button>
+      </form>
+
+      <form id="adminRegisterForm" style="display:none;">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="admFullName">Full Name *</label>
+            <input type="text" id="admFullName" class="form-control" required maxlength="120" placeholder="Your Full Name">
+          </div>
+          <div class="form-group">
+            <label for="admUsername">Admin Username *</label>
+            <input type="text" id="admUsername" class="form-control" required minlength="3" maxlength="60" placeholder="e.g. gowthami_admin">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="admEmail">Email Address *</label>
+            <input type="email" id="admEmail" class="form-control" required maxlength="120" placeholder="admin@example.com">
+          </div>
+          <div class="form-group">
+            <label for="admPhone">Phone Number (Optional)</label>
+            <input type="tel" id="admPhone" class="form-control" maxlength="25" placeholder="+91 98765 43210">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="admPassword">Password *</label>
+            <input type="password" id="admPassword" class="form-control" required minlength="6" placeholder="Choose any password (min 6 chars)">
+          </div>
+          <div class="form-group">
+            <label for="admConfirmPassword">Confirm Password *</label>
+            <input type="password" id="admConfirmPassword" class="form-control" required minlength="6" placeholder="Re-enter password">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="adminRegisterBtn">Create Admin Account & Open Dashboard</button>
+      </form>
+
+      <p style="text-align:center;margin:20px 0 0;font-size:0.9rem;color:var(--text-muted);">
+        Already registered? <a href="/login.html" style="color:var(--primary);font-weight:600;">Sign in here</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

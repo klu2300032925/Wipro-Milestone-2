@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gamyra — Vehicle Rental Management System</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="promo-ribbon">
+    &#127881; <strong>113+ Vehicles</strong> Across All 9 Categories — Scooters from <strong>₹249/day</strong>, Autos, Cars, Trucks &amp; Luxury! Save up to <strong>25% OFF</strong>
+    <a href="/offers.html">View Offers &rarr;</a>
+  </div>
+  <header id="navbar"></header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="hero-badge">Real-Time Fleet Availability</span>
+        <h1>Drive the Right Vehicle, <span>Whenever You Need It</span></h1>
+        <p>Browse our verified fleet, compare hourly and daily rates, check live date availability, apply discount coupons, and book instantly with transparent billing.</p>
+        <div class="hero-cta">
+          <a href="/vehicles.html" class="btn btn-primary btn-lg">Explore Fleet</a>
+          <a href="/offers.html" class="btn btn-outline-light btn-lg">Combo Offers (25% Off)</a>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat-card">
+          <div class="hero-stat-value" id="statTotalVehicles">—</div>
+          <div class="hero-stat-label">Total Fleet Vehicles</div>
+        </div>
+        <div class="hero-stat-card">
+          <div class="hero-stat-value" id="statAvailableVehicles">—</div>
+          <div class="hero-stat-label">Ready to Drive Now</div>
+        </div>
+        <div class="hero-stat-card">
+          <div class="hero-stat-value" id="statTotalCustomers">—</div>
+          <div class="hero-stat-label">Registered Customers</div>
+        </div>
+        <div class="hero-stat-card">
+          <div class="hero-stat-value" id="statCompletedBookings">—</div>
+          <div class="hero-stat-label">Completed Trips</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <form class="search-bar-card" id="heroSearchForm">
+      <div class="search-bar-grid">
+        <div class="form-group" style="margin:0;">
+          <label for="hsQuery">Search Vehicle or Brand</label>
+          <input type="text" id="hsQuery" class="form-control" placeholder="e.g. Camry, SUV, Tesla...">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label for="hsCategory">Category</label>
+          <select id="hsCategory" class="form-control">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label for="hsPickup">Pickup Date & Time</label>
+          <input type="datetime-local" id="hsPickup" class="form-control">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label for="hsReturn">Return Date & Time</label>
+          <input type="datetime-local" id="hsReturn" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg">Check Availability</button>
+      </div>
+      <div class="quick-pills">
+        <a class="quick-pill" href="/vehicles.html?categoryId=6">&#128757; Scooters &amp; Bikes (₹249/d)</a>
+        <a class="quick-pill" href="/vehicles.html?categoryId=7">&#128762; Autos &amp; 3-Wheelers</a>
+        <a class="quick-pill" href="/vehicles.html?categoryId=1">&#128663; Cars &amp; SUVs</a>
+        <a class="quick-pill" href="/vehicles.html?categoryId=8">&#128667; Heavy-Duty Trucks</a>
+        <a class="quick-pill" href="/vehicles.html?categoryId=9">&#128230; Cargo &amp; Mini Trucks</a>
+        <a class="quick-pill" href="/vehicles.html?categoryId=10">&#128652; Buses &amp; Vans</a>
+        <a class="quick-pill" href="/vehicles.html?categoryId=4">&#10024; Luxury &amp; Sports</a>
+        <a class="quick-pill" href="/vehicles.html?categoryId=5">&#9889; Electric EVs</a>
+        <a class="quick-pill" href="/offers.html">&#127873; Combo Offers</a>
+      </div>
+    </form>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Hot Offers &amp; Combo Deals</h2>
+          <p class="section-subtitle">Real discounts &amp; free add-ons loaded live from MySQL — apply in one click at checkout.</p>
+        </div>
+        <a href="/offers.html" class="btn btn-outline">All Offers &amp; Coupons &rarr;</a>
+      </div>
+      <div class="offers-grid" id="homeOffersGrid"></div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Featured Vehicles</h2>
+          <p class="section-subtitle">Most affordable rates — live inventory directly retrieved from MySQL.</p>
+        </div>
+        <a href="/vehicles.html" class="btn btn-outline">View All Vehicles &rarr;</a>
+      </div>
+      <div class="vehicles-grid" id="featuredVehicles">
+        <div class="empty-state"><p>Loading live fleet from database...</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Why Customers Love Gamyra</h2>
+          <p class="section-subtitle">Transparent pricing with customer-first perks on every single booking.</p>
+        </div>
+      </div>
+      <div class="perks-grid">
+        <div class="perk-card"><div class="perk-icon">&#128176;</div><h4>Lowest Daily Rates</h4><p>Scooters from ₹249/day, cars from ₹649/day, zero hidden fees.</p></div>
+        <div class="perk-card"><div class="perk-icon">&#128666;</div><h4>Doorstep Pickup</h4><p>Free home or airport delivery on combo packs.</p></div>
+        <div class="perk-card"><div class="perk-icon">&#128737;&#65039;</div><h4>24/7 Road Assist</h4><p>Emergency support &amp; replacement car anytime.</p></div>
+        <div class="perk-card"><div class="perk-icon">&#10004;&#65039;</div><h4>Free Cancellation</h4><p>Cancel eligible bookings easily from your dashboard.</p></div>
+        <div class="perk-card"><div class="perk-icon">&#10024;</div><h4>Sanitized Fleet</h4><p>Freshly cleaned, inspected &amp; ready before pickup.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Browse by Category</h2>
+          <p class="section-subtitle">Find the ideal ride for city commutes, business trips, or weekend getaways.</p>
+        </div>
+      </div>
+      <div class="category-grid" id="categoryGrid"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">How It Works</h2>
+          <p class="section-subtitle">Four simple steps from discovery to hitting the road.</p>
+        </div>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Choose Your Vehicle</h3>
+          <p style="color:var(--text-muted);margin:0;">Filter by brand, category, fuel type, seats, transmission, and real-time availability.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>Pick Dates & Apply Coupon</h3>
+          <p style="color:var(--text-muted);margin:0;">Choose daily or hourly rental with automatic charge calculation and coupon discounts.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Confirm & Pay Securely</h3>
+          <p style="color:var(--text-muted);margin:0;">Track booking approvals and download official receipts right from your dashboard.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <h3>Drive & Easy Return</h3>
+          <p style="color:var(--text-muted);margin:0;">Enjoy transparent return inspection with automated billing and full trip history.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom:10px;"><span class="brand-mark">G</span><span>Gamyra</span></div>
+          <p style="margin:0;font-size:0.9rem;">Complete Vehicle Rental Management System powered by HTML, CSS, JavaScript, Java Spring Boot, Hibernate, and MySQL.</p>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <a href="/index.html">Home</a>
+          <a href="/vehicles.html">Browse Fleet</a>
+          <a href="/login.html">Login</a>
+          <a href="/register.html">Register</a>
+        </div>
+        <div>
+          <h4>Portals</h4>
+          <a href="/customer-dashboard.html">Customer Dashboard</a>
+          <a href="/admin-dashboard.html">Admin Console</a>
+        </div>
+      </div>
+      <div class="footer-bottom">&copy; 2026 Gamyra Vehicle Rental Management System. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/home.js"></script>
+</body>
+</html>

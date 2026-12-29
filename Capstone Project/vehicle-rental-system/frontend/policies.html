@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rental Policies & Rules — Gamyra</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <section class="page-header">
+    <div class="container">
+      <span class="hero-badge" style="margin-bottom:10px;">Transparent &amp; Admin-Configurable</span>
+      <h1>Rental Policies, Deposits &amp; Terms</h1>
+      <p>Clear rules on fuel, EV battery, mileage, security deposits, late returns, damages, cancellations, and safety — pulled live from MySQL.</p>
+    </div>
+  </section>
+
+  <main class="container section-sm">
+    <!-- Quick Comparison Table -->
+    <div class="card" style="margin-bottom:28px;">
+      <div class="card-body">
+        <h2 style="margin:0 0 6px;font-size:1.3rem;">Category-Wise Charges &amp; Eligibility Matrix</h2>
+        <p style="margin:0 0 16px;color:var(--text-muted);font-size:0.9rem;">All refundable deposits, KM limits, penalties, and cancellation windows are configurable by Admin.</p>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.87rem;">
+            <thead style="background:var(--surface-alt);">
+              <tr>
+                <th style="padding:11px 12px;text-align:left;">Category</th>
+                <th style="padding:11px 12px;text-align:left;">Refundable Deposit</th>
+                <th style="padding:11px 12px;text-align:left;">Daily KM Limit</th>
+                <th style="padding:11px 12px;text-align:left;">Extra KM</th>
+                <th style="padding:11px 12px;text-align:left;">Unlimited/Day</th>
+                <th style="padding:11px 12px;text-align:left;">Late Fee/Hr</th>
+                <th style="padding:11px 12px;text-align:left;">Free Cancel</th>
+                <th style="padding:11px 12px;text-align:left;">Min Age</th>
+              </tr>
+            </thead>
+            <tbody id="policyMatrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- General 10 Policy Highlights -->
+    <h2 class="section-title" style="margin-bottom:16px;">Core Gamyra Rental Policies</h2>
+    <div class="steps-grid" style="margin-bottom:32px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));">
+      <div class="step-card"><h4>&#9981; 1. Fuel &amp; EV Battery Policy</h4><p style="color:var(--text-muted);margin:0;font-size:0.88rem;">Fuel level or EV battery % is logged at pickup. Return with the same level to avoid refueling or charging fees.</p></div>
+      <div class="step-card"><h4>&#128248; 2. Damage &amp; Accident Policy</h4><p style="color:var(--text-muted);margin:0;font-size:0.88rem;">Mandatory pickup &amp; return photos record existing scratches. Charges follow actual inspection, repair estimates, and insurance terms.</p></div>
+      <div class="step-card"><h4>&#128176; 3. Refundable Security Deposit</h4><p style="color:var(--text-muted);margin:0;font-size:0.88rem;">Collected per category and displayed separately from rental charges. Refunded cleanly after inspection clears.</p></div>
+      <div class="step-card"><h4>&#9200; 4. Late Return &amp; Extensions</h4><p style="color:var(--text-muted);margin:0;font-size:0.88rem;">Request extensions online anytime from your dashboard. Unapproved late returns incur hourly fees after the grace period.</p></div>
+      <div class="step-card"><h4>&#128739;&#65039; 5. Mileage / Distance Policy</h4><p style="color:var(--text-muted);margin:0;font-size:0.88rem;">Start &amp; end odometer readings are logged. Choose optional Unlimited Mileage at checkout on eligible categories.</p></div>
+      <div class="step-card"><h4>&#129690; 6. Driving &amp; Safety Rules</h4><p style="color:var(--text-muted);margin:0;font-size:0.88rem;">Valid DL &amp; minimum age mandatory. Helmets compulsory for 2-wheelers; seat belts for 4-wheelers. Zero drunk driving tolerance.</p></div>
+      <div class="step-card"><h4>&#128260; 7. Cancellation &amp; Refund</h4><p style="color:var(--text-muted);margin:0;font-size:0.88rem;">Free cancellation within the category window (12–48 hrs before pickup). Clear fee &amp; refund tracking in My Bookings.</p></div>
+      <div class="step-card"><h4>&#128295; 8. Breakdown Support</h4><p style="color:var(--text-muted);margin:0;font-size:0.88rem;">24/7 Helpline: <strong>+91 1800-120-GAMYRA</strong> (<code>support@gamyra.in</code>). <strong>₹0 charge</strong> for normal mechanical failures.</p></div>
+    </div>
+
+    <!-- Separate Policy Card per Category -->
+    <h2 class="section-title" style="margin-bottom:16px;">Detailed Policy by Vehicle Category</h2>
+    <div id="categoryPoliciesCards" class="two-col-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;"></div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/policies.js"></script>
+</body>
+</html>

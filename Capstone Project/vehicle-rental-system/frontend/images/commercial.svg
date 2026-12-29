@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3f3f46"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <ellipse cx="320" cy="274" rx="215" ry="17" fill="rgba(0,0,0,0.45)"/>
+  <path d="M112 238 L112 126 Q116 112 138 112 L405 112 Q445 112 490 162 L526 178 Q536 186 536 218 L534 238 Z" fill="#f8fafc"/>
+  <path d="M398 128 L442 128 L480 172 L398 172 Z" fill="#0f172a"/>
+  <rect x="132" y="138" width="230" height="58" rx="6" fill="#0284c7" opacity="0.22"/>
+  <rect x="148" y="158" width="160" height="10" rx="5" fill="#0284c7"/>
+  <rect x="148" y="176" width="110" height="8" rx="4" fill="#64748b"/>
+  <circle cx="204" cy="242" r="34" fill="#0f172a"/><circle cx="204" cy="242" r="16" fill="#cbd5e1"/>
+  <circle cx="456" cy="242" r="34" fill="#0f172a"/><circle cx="456" cy="242" r="16" fill="#cbd5e1"/>
+  <rect x="512" y="192" width="22" height="10" rx="3" fill="#fef08a"/>
+  <text x="320" y="320" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="16" font-weight="700" letter-spacing="3" fill="#e0f2fe">COMMERCIAL VAN</text>
+</svg>
